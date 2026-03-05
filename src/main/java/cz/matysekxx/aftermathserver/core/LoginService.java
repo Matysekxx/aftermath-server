@@ -53,7 +53,7 @@ public class LoginService {
     public void sendLoginOptions(String sessionId) {
         log.info("Sending login options to session: {}", sessionId);
         final var classesMap = settings.getClasses();
-        final List<String> classes = classesMap != null ? new ArrayList<>(classesMap.keySet()) : new ArrayList<>();
+        final List<String> classes = new ArrayList<>(classesMap.keySet());
         final List<SpawnPointInfo> maps = new ArrayList<>();
 
         worldManager.forEachWithPredicate(
@@ -192,14 +192,6 @@ public class LoginService {
         final MapViewportPayload viewport = MapViewportPayload.of(
                 mapData, player.getX(), player.getY(), player.getLayerIndex(), VIEWPORT_RANGE_X, VIEWPORT_RANGE_Y
         );
-
-        if (viewport.getLayers().isEmpty()) {
-            log.error("POZOR: Posílám PRÁZDNOU mapu pro hráče {}! (Z-index: {})", player.getName(), player.getLayerIndex());
-        } else {
-            log.info("Posílám mapu: {} (vrstev: {}, střed: [{},{},{}])",
-                    viewport.getMapName(), viewport.getLayers().size(), viewport.getCenterX(), viewport.getCenterY(), viewport.getCenterZ());
-        }
-
         gameEventQueue.enqueue(GameEventFactory.sendMapDataEvent(viewport, player.getId()));
     }
 }
